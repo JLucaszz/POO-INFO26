@@ -10,6 +10,9 @@ from templates.perfilprofissionalui import PerfilProfissionalUI
 from templates.agendarservicoui import AgendarServicoUI
 from templates.abrirminhaagendaui import AbrirMinhaAgendaUI
 
+from templates.listarhorariosconfirmadoshojeui import ListarHorariosConfirmadosHojeUI
+from templates.listaragendaprofissionalui import ListarAgendaProfissionalUI
+
 from service import Service
 import streamlit as st
 
@@ -34,12 +37,17 @@ class IndexUI:
         if op == "Atendimentos": ManterAtendimentoUI.main()
 
     def menu_admin():
-        op = st.sidebar.selectbox("Menu", ["Clientes", "Serviços", "Horários", "Profissionais", "Atendimentos"])
+        op = st.sidebar.selectbox("Menu", [
+            "Clientes", "Serviços", "Horários", "Profissionais", "Atendimentos",
+            "Horários Confirmados Hoje", "Agenda do Profissional"
+        ])
         if op == "Clientes": ManterClienteUI.main()
         if op == "Serviços": ManterServicoUI.main()
         if op == "Horários": ManterHorarioUI.main()
         if op == "Profissionais": ManterProfissionalUI.main()
         if op == "Atendimentos": ManterAtendimentoUI.main()
+        if op == "Horários Confirmados Hoje": ListarHorariosConfirmadosHojeUI.main()
+        if op == "Agenda do Profissional": ListarAgendaProfissionalUI.main()
 
     def sair_do_sistema():
         if st.sidebar.button("Sair"):
@@ -60,9 +68,10 @@ class IndexUI:
             IndexUI.sair_do_sistema()
 
     def main():
-        # verifica a existe o usuário admin
-        Service.cliente_criar_admin()
-        # monta o sidebar
+        try:
+            Service.cliente_criar_admin()
+        except Exception:
+            pass
         IndexUI.sidebar()
 
 IndexUI.main()

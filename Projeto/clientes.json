@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "nome": "admin",
+    "email": "admin",
+    "fone": "fone",
+    "senha": "1234"
+  },
+  {
+    "id": 2,
+    "nome": "Joao L",
+    "email": "joaol@gmail.com",
+    "fone": "849983866",
+    "senha": "12345"
+  },
+  {
+    "id": 3,
+    "nome": "JL",
+    "email": "admin@gmail.com",
+    "fone": "84998388366",
+    "senha": "1234"
+  }
+]

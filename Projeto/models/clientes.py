@@ -9,17 +9,25 @@ class Cliente:
     def set_id(self, id):
         if id < 0: raise ValueError("Id deve ser positivo")
         self.__id = id
+
     def set_nome(self, nome):
-        if nome == "": raise ValueError("Nome deve ser informado")
+        if not nome or nome.strip() == "": 
+            raise ValueError("Nome do cliente não pode ser vazio")
         self.__nome = nome
+
     def set_email(self, email):
-        if email == "": raise ValueError("E-mail deve ser informado")
+        if not email or email.strip() == "": 
+            raise ValueError("E-mail do cliente não pode ser vazio")
         self.__email = email
+
     def set_fone(self, fone):
-        if fone == "": raise ValueError("Fone deve ser informado")
+        if not fone or fone.strip() == "": 
+            raise ValueError("Fone deve ser informado")
         self.__fone = fone
+
     def set_senha(self, senha):
-        if senha == "": raise ValueError("Senha deve ser informada")
+        if not senha or senha.strip() == "": 
+            raise ValueError("Senha do cliente não pode ser vazia")
         self.__senha = senha
 
     def get_id(self) : return self.__id

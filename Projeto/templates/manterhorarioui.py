@@ -91,3 +91,9 @@ class ManterHorarioUI:
                 st.success("Horário excluído com sucesso")
                 time.sleep(2)
                 st.rerun()
+
+        try:
+            Service.horario_abrir_minha_agenda(data, horario_inicio, horario_fim, intervalo, id_profissional)
+            st.success("Agenda aberta com sucesso!")
+        except ValueError as erro:
+           st.error(erro)

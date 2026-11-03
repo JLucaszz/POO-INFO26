@@ -1,5 +1,4 @@
 import json
-
 from models.atendimento import Atendimento
 
 

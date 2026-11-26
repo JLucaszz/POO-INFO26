@@ -24,11 +24,19 @@ class ManterClienteUI:
         email = st.text_input("Informe o e-mail")
         fone = st.text_input("Informe o fone")
         senha = st.text_input("Informe a senha", type="password")
+        foto = st.file_uploader(
+            "Foto do perfil", type=["png", "jpg", "jpeg", "gif", "webp"],
+            key="cliente_nova_foto",
+        )
         if st.button("Inserir"):
-            Service.cliente_inserir(nome, email, fone, senha)
-            st.success("Cliente inserido com sucesso")
-            time.sleep(2)
-            st.rerun()
+            try:
+                Service.cliente_inserir(nome, email, fone, senha, foto)
+            except ValueError as erro:
+                st.error(str(erro))
+            else:
+                st.success("Cliente inserido com sucesso")
+                time.sleep(2)
+                st.rerun()
     def atualizar():
         clientes = Service.cliente_listar()
         if len(clientes) == 0: st.write("Nenhum cliente cadastrado")
@@ -38,12 +46,23 @@ class ManterClienteUI:
             email = st.text_input("Novo e-mail", op.get_email())
             fone = st.text_input("Novo fone", op.get_fone())
             senha = st.text_input("Nova senha", op.get_senha(), type="password")
+            if op.get_foto_perfil():
+                st.image(op.get_foto_perfil(), width=120)
+            foto = st.file_uploader(
+                "Alterar foto do perfil",
+                type=["png", "jpg", "jpeg", "gif", "webp"],
+                key="cliente_foto_atualizar",
+            )
             if st.button("Atualizar"):
                 id = op.get_id()
-                Service.cliente_atualizar(id, nome, email, fone, senha)
-                st.success("Cliente atualizado com sucesso")
-                time.sleep(2)
-                st.rerun()
+                try:
+                    Service.cliente_atualizar(id, nome, email, fone, senha, foto)
+                except ValueError as erro:
+                    st.error(str(erro))
+                else:
+                    st.success("Cliente atualizado com sucesso")
+                    time.sleep(2)
+                    st.rerun()
     def excluir():
         clientes = Service.cliente_listar()
         if len(clientes) == 0: st.write("Nenhum cliente cadastrado")

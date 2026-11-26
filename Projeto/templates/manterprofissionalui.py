@@ -26,11 +26,21 @@ class ManterProfissionalUI:
         email = st.text_input("Informe o e-mail")
         especialidade = st.text_input("Informe a especialidade")
         senha = st.text_input("Informe a senha", type="password")
+        foto = st.file_uploader(
+            "Foto do perfil", type=["png", "jpg", "jpeg", "gif", "webp"],
+            key="profissional_nova_foto",
+        )
         if st.button("Inserir"):
-            Service.profissional_inserir(nome, email, especialidade, senha)
-            st.success("Profissional inserido com sucesso")
-            time.sleep(2)
-            st.rerun()
+            try:
+                Service.profissional_inserir(
+                    nome, email, especialidade, senha, foto
+                )
+            except ValueError as erro:
+                st.error(str(erro))
+            else:
+                st.success("Profissional inserido com sucesso")
+                time.sleep(2)
+                st.rerun()
 
     def atualizar():
         profissionais = Service.profissional_listar()
@@ -41,13 +51,26 @@ class ManterProfissionalUI:
             email = st.text_input("Informe o novo email", op.get_email())
             especialidade = st.text_input("Informe a nova especialidade", op.get_especialidade())
             senha = st.text_input("Nova senha", op.get_senha(), type="password")
+            if op.get_foto_perfil():
+                st.image(op.get_foto_perfil(), width=120)
+            foto = st.file_uploader(
+                "Alterar foto do perfil",
+                type=["png", "jpg", "jpeg", "gif", "webp"],
+                key="profissional_foto_atualizar",
+            )
 
             if st.button("Atualizar"):
                 id = op.get_id()
-                Service.profissional_atualizar(id, nome, email, especialidade, senha)
-                st.success("Profissional atualizado com sucesso")
-                time.sleep(2)
-                st.rerun()
+                try:
+                    Service.profissional_atualizar(
+                        id, nome, email, especialidade, senha, foto
+                    )
+                except ValueError as erro:
+                    st.error(str(erro))
+                else:
+                    st.success("Profissional atualizado com sucesso")
+                    time.sleep(2)
+                    st.rerun()
 
     def excluir():
         profissionais = Service.profissional_listar()

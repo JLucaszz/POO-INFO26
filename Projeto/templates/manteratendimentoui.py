@@ -14,14 +14,18 @@ class ManterAtendimentoUI:
         administrador = st.session_state.get("usuario_nome") == "admin"
 
         if profissional:
-            tab1, tab2 = st.tabs(["Meus atendimentos", "Registrar atendimento"])
+            tab1, tab2, tab3 = st.tabs(
+                ["Meus atendimentos", "Registrar atendimento", "Pagamentos"]
+            )
             with tab1:
                 ManterAtendimentoUI.listar()
             with tab2:
                 ManterAtendimentoUI.inserir()
+            with tab3:
+                ManterAtendimentoUI.pagamentos()
         elif administrador:
-            tab1, tab2, tab3, tab4 = st.tabs(
-                ["Listar", "Inserir", "Atualizar", "Excluir"]
+            tab1, tab2, tab3, tab4, tab5 = st.tabs(
+                ["Listar", "Inserir", "Atualizar", "Excluir", "Pagamentos"]
             )
             with tab1:
                 ManterAtendimentoUI.listar()
@@ -31,6 +35,8 @@ class ManterAtendimentoUI:
                 ManterAtendimentoUI.atualizar()
             with tab4:
                 ManterAtendimentoUI.excluir()
+            with tab5:
+                ManterAtendimentoUI.pagamentos()
         else:
             st.error("Apenas profissionais podem acessar os atendimentos.")
 
@@ -66,10 +72,39 @@ class ManterAtendimentoUI:
                     "serviços realizados": ", ".join(
                         servico["descricao"] for servico in atendimento.get_servicos()
                     ),
-                    "total (R$)": atendimento.get_valor_total(),
+                    "total (R$)": atendimento.calcular_total(),
+                    "pago": "Sim" if atendimento.is_pago() else "Não",
                 }
             )
         st.dataframe(pd.DataFrame(registros), use_container_width=True)
+
+    @staticmethod
+    def pagamentos():
+        if st.session_state.get("usuario_tipo") == "profissional":
+            atendimentos = Service.atendimento_listar_profissional(
+                st.session_state["usuario_id"]
+            )
+        else:
+            atendimentos = Service.atendimento_listar()
+
+        pendentes = [atendimento for atendimento in atendimentos if not atendimento.is_pago()]
+        if not pendentes:
+            st.info("Não há atendimentos pendentes de pagamento.")
+            return
+
+        atendimento = st.selectbox(
+            "Atendimento pendente",
+            pendentes,
+            format_func=lambda item: (
+                f"#{item.get_id()} — {item.get_data().strftime('%d/%m/%Y %H:%M')} "
+                f"— R$ {item.calcular_total():.2f}"
+            ),
+        )
+        if st.button("Marcar como pago"):
+            Service.atendimento_pagamento_atualizar(atendimento.get_id())
+            st.success("Pagamento registrado.")
+            time.sleep(1)
+            st.rerun()
 
     def inserir():
         if st.session_state.get("usuario_tipo") == "profissional":

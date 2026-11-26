@@ -12,6 +12,9 @@ from templates.abrirminhaagendaui import AbrirMinhaAgendaUI
 
 from templates.listarhorariosconfirmadoshojeui import ListarHorariosConfirmadosHojeUI
 from templates.listaragendaprofissionalui import ListarAgendaProfissionalUI
+from templates.agendadasemanaadminui import AgendaSemanaAdminUI
+from templates.relatorioatendimentosprofissionaisui import RelatorioAtendimentosProfissionaisUI
+from templates.relatoriomeusatendimentosui import RelatorioMeusAtendimentosUI
 
 from service import Service
 import streamlit as st
@@ -30,16 +33,23 @@ class IndexUI:
 
     def menu_profissional():
         op = st.sidebar.selectbox(
-            "Menu", ["Meus Dados", "Abrir Minha Agenda", "Atendimentos"]
+            "Menu", [
+                "Meus Dados",
+                "Abrir Minha Agenda",
+                "Atendimentos",
+                "Relatório dos meus atendimentos",
+            ]
         )
         if op == "Meus Dados": PerfilProfissionalUI.main()
         if op == "Abrir Minha Agenda": AbrirMinhaAgendaUI.main()
         if op == "Atendimentos": ManterAtendimentoUI.main()
+        if op == "Relatório dos meus atendimentos": RelatorioMeusAtendimentosUI.main()
 
     def menu_admin():
         op = st.sidebar.selectbox("Menu", [
             "Clientes", "Serviços", "Horários", "Profissionais", "Atendimentos",
-            "Horários Confirmados Hoje", "Agenda do Profissional"
+            "Horários Confirmados Hoje", "Agenda do Profissional",
+            "Relatório de atendimentos", "Agenda dos próximos 7 dias"
         ])
         if op == "Clientes": ManterClienteUI.main()
         if op == "Serviços": ManterServicoUI.main()
@@ -48,6 +58,8 @@ class IndexUI:
         if op == "Atendimentos": ManterAtendimentoUI.main()
         if op == "Horários Confirmados Hoje": ListarHorariosConfirmadosHojeUI.main()
         if op == "Agenda do Profissional": ListarAgendaProfissionalUI.main()
+        if op == "Relatório de atendimentos": RelatorioAtendimentosProfissionaisUI.main()
+        if op == "Agenda dos próximos 7 dias": AgendaSemanaAdminUI.main()
 
     def sair_do_sistema():
         if st.sidebar.button("Sair"):

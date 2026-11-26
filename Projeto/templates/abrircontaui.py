@@ -9,8 +9,15 @@ class AbrirContaUI:
         email = st.text_input("Informe o e-mail")
         fone = st.text_input("Informe o fone")
         senha = st.text_input("Informe a senha", type="password")
+        foto = st.file_uploader(
+            "Foto do perfil", type=["png", "jpg", "jpeg", "gif", "webp"]
+        )
         if st.button("Inserir"):
-            Service.cliente_inserir(nome, email, fone, senha)
-            st.success("Conta criada com sucesso")
-            time.sleep(2)
-            st.rerun()
+            try:
+                Service.cliente_inserir(nome, email, fone, senha, foto)
+            except ValueError as erro:
+                st.error(str(erro))
+            else:
+                st.success("Conta criada com sucesso")
+                time.sleep(2)
+                st.rerun()

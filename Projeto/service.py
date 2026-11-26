@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta, date
+from pathlib import Path
+from uuid import uuid4
 from models.clientes import Cliente
 from models.clientedao import ClienteDAO
 from models.servico import Servico
@@ -12,7 +14,51 @@ from models.profissionaldao import ProfissionalDAO
 
 class Service:
     @staticmethod
-    def cliente_inserir(nome, email, fone, senha):
+    def _validar_foto_perfil(arquivo):
+        if arquivo is None:
+            return None
+
+        conteudo = arquivo.getvalue()
+        if not conteudo or len(conteudo) > 5 * 1024 * 1024:
+            raise ValueError("A foto deve ter conteúdo e no máximo 5 MB.")
+
+        formatos = (
+            (b"\x89PNG\r\n\x1a\n", ".png"),
+            (b"\xff\xd8\xff", ".jpg"),
+            (b"GIF87a", ".gif"),
+            (b"GIF89a", ".gif"),
+        )
+        extensao = next(
+            (ext for assinatura, ext in formatos if conteudo.startswith(assinatura)),
+            None,
+        )
+        if conteudo.startswith(b"RIFF") and conteudo[8:12] == b"WEBP":
+            extensao = ".webp"
+        if extensao is None:
+            raise ValueError("Formato de imagem inválido. Use PNG, JPG, GIF ou WebP.")
+        return conteudo, extensao
+
+    @staticmethod
+    def _salvar_foto_perfil(tipo, id_usuario, arquivo, foto_atual=None):
+        if arquivo is None:
+            return foto_atual
+        conteudo, extensao = Service._validar_foto_perfil(arquivo)
+
+        pasta = Path("static") / "profile_photos"
+        pasta.mkdir(parents=True, exist_ok=True)
+        caminho = pasta / f"{tipo}_{id_usuario}_{uuid4().hex}{extensao}"
+        caminho.write_bytes(conteudo)
+
+        if foto_atual:
+            anterior = Path(foto_atual)
+            if anterior.parent.resolve() == pasta.resolve() and anterior.exists():
+                anterior.unlink()
+        return caminho.as_posix()
+
+    @staticmethod
+    def cliente_inserir(nome, email, fone, senha, foto_arquivo=None):
+        if foto_arquivo is not None:
+            Service._validar_foto_perfil(foto_arquivo)
         if email.lower() == "admin":
             raise ValueError("O e-mail 'admin' é reservado para o administrador.")
         for c in Service.cliente_listar():
@@ -24,6 +70,12 @@ class Service:
                 
         obj = Cliente(0, nome, email, fone, senha)
         ClienteDAO().inserir(obj)
+        if foto_arquivo is not None:
+            cadastrado = next(c for c in Service.cliente_listar() if c.get_email() == email)
+            cadastrado.set_foto_perfil(
+                Service._salvar_foto_perfil("cliente", cadastrado.get_id(), foto_arquivo)
+            )
+            ClienteDAO().atualizar(cadastrado)
 
     @staticmethod
     def cliente_listar():
@@ -36,7 +88,7 @@ class Service:
         return ClienteDAO().listar_id(id)
 
     @staticmethod
-    def cliente_atualizar(id, nome, email, fone, senha):
+    def cliente_atualizar(id, nome, email, fone, senha, foto_arquivo=None):
         if email.lower() == "admin":
             raise ValueError("O e-mail 'admin' é reservado para o administrador.")
         for c in Service.cliente_listar():
@@ -46,7 +98,16 @@ class Service:
             if p.get_email() == email:
                 raise ValueError("E-mail já utilizado por um profissional.")
                 
-        obj = Cliente(id, nome, email, fone, senha)
+        anterior = Service.cliente_listar_id(id)
+        if anterior is None:
+            raise ValueError("Cliente não encontrado.")
+        obj = Cliente(
+            id, nome, email, fone, senha, anterior.get_foto_perfil()
+        )
+        foto_perfil = Service._salvar_foto_perfil(
+            "cliente", id, foto_arquivo, anterior.get_foto_perfil()
+        )
+        obj.set_foto_perfil(foto_perfil)
         ClienteDAO().atualizar(obj)
 
     @staticmethod
@@ -227,6 +288,35 @@ class Service:
         return r
 
     @staticmethod
+    def horario_listar_agenda_semana():
+        inicio = datetime.combine(date.today(), datetime.min.time())
+        fim = inicio + timedelta(days=7)
+        registros = []
+        for horario in Service.horario_listar():
+            if not (inicio <= horario.get_data() < fim):
+                continue
+            if horario.get_id_cliente() in (None, 0):
+                continue
+
+            cliente = Service.cliente_listar_id(horario.get_id_cliente())
+            servico = Service.servico_listar_id(horario.get_id_servico())
+            profissional = Service.profissional_listar_id(
+                horario.get_id_profissional()
+            )
+            registros.append(
+                {
+                    "id": horario.get_id(),
+                    "data_hora": horario.get_data(),
+                    "cliente_nome": cliente.get_nome() if cliente else "N/A",
+                    "servico_descricao": servico.get_descricao() if servico else "N/A",
+                    "profissional_nome": (
+                        profissional.get_nome() if profissional else "N/A"
+                    ),
+                }
+            )
+        return sorted(registros, key=lambda registro: registro["data_hora"])
+
+    @staticmethod
     def atendimento_inserir(data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario, servicos=None):
         obj = Atendimento(0, data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario, servicos)
         AtendimentoDAO().inserir(obj)
@@ -269,6 +359,67 @@ class Service:
         return atendimentos
 
     @staticmethod
+    def relatorio_atendimentos_profissionais(data_inicio, data_fim):
+        if data_inicio > data_fim:
+            raise ValueError("A data inicial deve ser anterior à data final.")
+
+        profissionais = Service.profissional_listar()
+        totais = {profissional.get_id(): 0 for profissional in profissionais}
+        for atendimento in Service.atendimento_listar():
+            data_atendimento = atendimento.get_data()
+            if not data_inicio <= data_atendimento.date() <= data_fim:
+                continue
+            horario = Service.horario_listar_id(atendimento.get_id_horario())
+            if horario is None or horario.get_id_profissional() not in totais:
+                continue
+            totais[horario.get_id_profissional()] += len(atendimento.get_servicos())
+
+        return [
+            {"profissional": profissional.get_nome(), "total": totais[profissional.get_id()]}
+            for profissional in profissionais
+        ]
+
+    @staticmethod
+    def relatorio_meus_atendimentos(id_profissional, data_inicio, data_fim):
+        if data_inicio > data_fim:
+            raise ValueError("A data inicial deve ser anterior à data final.")
+
+        totais = {
+            servico.get_descricao(): 0 for servico in Service.servico_listar()
+        }
+        for atendimento in Service.atendimento_listar_profissional(id_profissional):
+            data_atendimento = atendimento.get_data()
+            if not data_inicio <= data_atendimento.date() <= data_fim:
+                continue
+            for servico in atendimento.get_servicos():
+                descricao = servico["descricao"]
+                totais[descricao] = totais.get(descricao, 0) + 1
+
+        return [
+            {"servico": descricao, "total": total}
+            for descricao, total in sorted(totais.items(), key=lambda item: item[0].casefold())
+        ]
+
+    @staticmethod
+    def perfil_foto_atualizar(tipo, id_usuario, foto_arquivo):
+        if tipo == "cliente":
+            usuario = Service.cliente_listar_id(id_usuario)
+            dao = ClienteDAO()
+        elif tipo == "profissional":
+            usuario = Service.profissional_listar_id(id_usuario)
+            dao = ProfissionalDAO()
+        else:
+            raise ValueError("Tipo de usuário inválido.")
+        if usuario is None:
+            raise ValueError("Usuário não encontrado.")
+        usuario.set_foto_perfil(
+            Service._salvar_foto_perfil(
+                tipo, id_usuario, foto_arquivo, usuario.get_foto_perfil()
+            )
+        )
+        dao.atualizar(usuario)
+
+    @staticmethod
     def atendimento_horarios_pendentes(id_profissional=None):
         horarios_com_atendimento = {atendimento.get_id_horario() for atendimento in Service.atendimento_listar()}
         return [
@@ -296,7 +447,9 @@ class Service:
         AtendimentoDAO().excluir(id)
 
     @staticmethod
-    def profissional_inserir(nome, email, especialidade, senha):
+    def profissional_inserir(nome, email, especialidade, senha, foto_arquivo=None):
+        if foto_arquivo is not None:
+            Service._validar_foto_perfil(foto_arquivo)
         if email.lower() == "admin":
             raise ValueError("O e-mail 'admin' é reservado.")
         for c in Service.cliente_listar():
@@ -307,6 +460,16 @@ class Service:
                 raise ValueError("E-mail já cadastrado.")
         obj = Profissional(0, nome, email, especialidade, senha)
         ProfissionalDAO().inserir(obj)
+        if foto_arquivo is not None:
+            cadastrado = next(
+                p for p in Service.profissional_listar() if p.get_email() == email
+            )
+            cadastrado.set_foto_perfil(
+                Service._salvar_foto_perfil(
+                    "profissional", cadastrado.get_id(), foto_arquivo
+                )
+            )
+            ProfissionalDAO().atualizar(cadastrado)
 
     @staticmethod
     def profissional_listar():
@@ -319,14 +482,31 @@ class Service:
         return ProfissionalDAO().listar_id(id)
 
     @staticmethod
-    def profissional_atualizar(id, nome, email, especialidade, senha):
+    def profissional_atualizar(id, nome, email, especialidade, senha, foto_arquivo=None):
         if email.lower() == "admin":
             raise ValueError("O e-mail 'admin' é reservado.")
         for p in Service.profissional_listar():
             if p.get_id() != id and p.get_email() == email:
                 raise ValueError("E-mail já utilizado por outro profissional.")
-        obj = Profissional(id, nome, email, especialidade, senha)
+        anterior = Service.profissional_listar_id(id)
+        if anterior is None:
+            raise ValueError("Profissional não encontrado.")
+        obj = Profissional(
+            id, nome, email, especialidade, senha, anterior.get_foto_perfil()
+        )
+        foto_perfil = Service._salvar_foto_perfil(
+            "profissional", id, foto_arquivo, anterior.get_foto_perfil()
+        )
+        obj.set_foto_perfil(foto_perfil)
         ProfissionalDAO().atualizar(obj)
+
+    @staticmethod
+    def atendimento_pagamento_atualizar(id_atendimento, pago=True):
+        atendimento = Service.atendimento_listar_id(id_atendimento)
+        if atendimento is None:
+            raise ValueError("Atendimento não encontrado.")
+        atendimento.set_pago(pago)
+        AtendimentoDAO().atualizar(atendimento)
 
     @staticmethod
     def profissional_excluir(id):

@@ -8,6 +8,7 @@ from templates.loginui import LoginUI
 from templates.perfilclienteui import PerfilClienteUI
 from templates.perfilprofissionalui import PerfilProfissionalUI
 from templates.agendarservicoui import AgendarServicoUI
+from templates.cancelaragendamentoui import CancelarAgendamentoUI
 from templates.abrirminhaagendaui import AbrirMinhaAgendaUI
 
 from templates.listarhorariosconfirmadoshojeui import ListarHorariosConfirmadosHojeUI
@@ -19,6 +20,10 @@ from templates.relatoriomeusatendimentosui import RelatorioMeusAtendimentosUI
 from service import Service
 import streamlit as st
 
+# Configura o título da aba e aproveita melhor o espaço da apresentação.
+st.set_page_config(page_title="Sistema de Agendamento", layout="wide")
+
+
 class IndexUI:
 
     def menu_visitante():
@@ -27,9 +32,12 @@ class IndexUI:
         if op == "Abrir Conta": AbrirContaUI.main()
 
     def menu_cliente():
-        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Agendar Serviço"])
+        op = st.sidebar.selectbox(
+            "Menu", ["Meus Dados", "Agendar Serviço", "Meus agendamentos"]
+        )
         if op == "Meus Dados": PerfilClienteUI.main()
         if op == "Agendar Serviço": AgendarServicoUI.main()
+        if op == "Meus agendamentos": CancelarAgendamentoUI.main()
 
     def menu_profissional():
         op = st.sidebar.selectbox(
@@ -80,10 +88,8 @@ class IndexUI:
             IndexUI.sair_do_sistema()
 
     def main():
-        try:
-            Service.cliente_criar_admin()
-        except Exception:
-            pass
+        # Inicializa a conta administrativa e deixa erros de inicialização visíveis.
+        Service.cliente_criar_admin()
         IndexUI.sidebar()
 
 IndexUI.main()

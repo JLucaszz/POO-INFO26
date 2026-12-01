@@ -4,7 +4,7 @@ import json
 
 class ProfissionalDAO(DAO):
     def __init__(self):
-        super().__init__("profissionais.json")
+        super().__init__("profissional.json")
 
     def abrir(self):
         try:

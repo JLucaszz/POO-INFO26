@@ -4,7 +4,7 @@ import json
 
 class HorarioDAO(DAO):
     def __init__(self):
-        super().__init__("horarios.json")
+        super().__init__("horario.json")
 
     def abrir(self):
         try:

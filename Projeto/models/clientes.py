@@ -54,6 +54,7 @@ class Cliente:
             "email": self.__email,
             "fone": self.__fone,
             "senha": self.__senha,
+            # Requisito 1: persiste a URL ou o caminho da foto no JSON do cliente.
             "foto_perfil": self.__foto_perfil,
         }
    

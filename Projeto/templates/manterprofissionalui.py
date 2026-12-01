@@ -26,14 +26,16 @@ class ManterProfissionalUI:
         email = st.text_input("Informe o e-mail")
         especialidade = st.text_input("Informe a especialidade")
         senha = st.text_input("Informe a senha", type="password")
+        # Requisito 1: permite cadastrar foto por arquivo ou URL.
         foto = st.file_uploader(
             "Foto do perfil", type=["png", "jpg", "jpeg", "gif", "webp"],
             key="profissional_nova_foto",
         )
+        foto_url = st.text_input("ou URL da foto", key="profissional_nova_foto_url")
         if st.button("Inserir"):
             try:
                 Service.profissional_inserir(
-                    nome, email, especialidade, senha, foto
+                    nome, email, especialidade, senha, foto, foto_url
                 )
             except ValueError as erro:
                 st.error(str(erro))
@@ -53,17 +55,21 @@ class ManterProfissionalUI:
             senha = st.text_input("Nova senha", op.get_senha(), type="password")
             if op.get_foto_perfil():
                 st.image(op.get_foto_perfil(), width=120)
+            # Requisito 1: permite substituir a foto no cadastro existente.
             foto = st.file_uploader(
                 "Alterar foto do perfil",
                 type=["png", "jpg", "jpeg", "gif", "webp"],
                 key="profissional_foto_atualizar",
+            )
+            foto_url = st.text_input(
+                "ou URL da nova foto", key="profissional_foto_url_atualizar"
             )
 
             if st.button("Atualizar"):
                 id = op.get_id()
                 try:
                     Service.profissional_atualizar(
-                        id, nome, email, especialidade, senha, foto
+                        id, nome, email, especialidade, senha, foto, foto_url
                     )
                 except ValueError as erro:
                     st.error(str(erro))

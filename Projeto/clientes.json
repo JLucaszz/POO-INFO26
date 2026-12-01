@@ -4,20 +4,31 @@
     "nome": "admin",
     "email": "admin",
     "fone": "fone",
-    "senha": "1234"
+    "senha": "1234",
+    "foto_perfil": null
   },
   {
     "id": 2,
     "nome": "Joao L",
     "email": "joaol@gmail.com",
     "fone": "849983866",
-    "senha": "12345"
+    "senha": "12345",
+    "foto_perfil": null
   },
   {
     "id": 3,
     "nome": "JL",
     "email": "admin@gmail.com",
     "fone": "84998388366",
-    "senha": "1234"
+    "senha": "1234",
+    "foto_perfil": null
+  },
+  {
+    "id": 4,
+    "nome": "JoaoL",
+    "email": "joaolucas123@gmail.com",
+    "fone": "84999934221",
+    "senha": "1234senha",
+    "foto_perfil": null
   }
 ]

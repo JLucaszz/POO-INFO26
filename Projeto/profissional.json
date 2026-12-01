@@ -3,6 +3,8 @@
     "id": 1,
     "nome": "Rita de Cassia",
     "email": "rita_decassia@gmail.com",
-    "especialidade": "tecnica em enfermagem"
+    "especialidade": "tecnica em enfermagem",
+    "senha": null,
+    "foto_perfil": null
   }
 ]

@@ -27,7 +27,7 @@ class Profissional:
         self.__especialidade = especialidade
 
     def set_senha(self, senha):
-        if not senha or senha.strip() == "":
+        if senha is not None and (not senha or senha.strip() == ""):
             raise ValueError("Senha do profissional não pode ser vazia")
         self.__senha = senha
 
@@ -51,6 +51,7 @@ class Profissional:
             "email": self.__email,
             "especialidade": self.__especialidade,
             "senha": self.__senha,
+            # Requisito 1: persiste a URL ou o caminho da foto no JSON do profissional.
             "foto_perfil": self.__foto_perfil,
         }
 

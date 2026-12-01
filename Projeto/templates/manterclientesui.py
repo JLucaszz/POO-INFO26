@@ -24,13 +24,17 @@ class ManterClienteUI:
         email = st.text_input("Informe o e-mail")
         fone = st.text_input("Informe o fone")
         senha = st.text_input("Informe a senha", type="password")
+        # Requisito 1: permite cadastrar foto por arquivo ou URL.
         foto = st.file_uploader(
             "Foto do perfil", type=["png", "jpg", "jpeg", "gif", "webp"],
             key="cliente_nova_foto",
         )
+        foto_url = st.text_input("ou URL da foto", key="cliente_nova_foto_url")
         if st.button("Inserir"):
             try:
-                Service.cliente_inserir(nome, email, fone, senha, foto)
+                Service.cliente_inserir(
+                    nome, email, fone, senha, foto, foto_url
+                )
             except ValueError as erro:
                 st.error(str(erro))
             else:
@@ -48,15 +52,21 @@ class ManterClienteUI:
             senha = st.text_input("Nova senha", op.get_senha(), type="password")
             if op.get_foto_perfil():
                 st.image(op.get_foto_perfil(), width=120)
+            # Requisito 1: permite substituir a foto no cadastro existente.
             foto = st.file_uploader(
                 "Alterar foto do perfil",
                 type=["png", "jpg", "jpeg", "gif", "webp"],
                 key="cliente_foto_atualizar",
             )
+            foto_url = st.text_input(
+                "ou URL da nova foto", key="cliente_foto_url_atualizar"
+            )
             if st.button("Atualizar"):
                 id = op.get_id()
                 try:
-                    Service.cliente_atualizar(id, nome, email, fone, senha, foto)
+                    Service.cliente_atualizar(
+                        id, nome, email, fone, senha, foto, foto_url
+                    )
                 except ValueError as erro:
                     st.error(str(erro))
                 else:

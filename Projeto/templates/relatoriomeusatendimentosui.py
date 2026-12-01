@@ -12,6 +12,7 @@ class RelatorioMeusAtendimentosUI:
             return
 
         st.header("Meus atendimentos por serviço")
+        # Requisito 4: o profissional filtra seus serviços por período.
         coluna_inicio, coluna_fim = st.columns(2)
         data_inicio = coluna_inicio.date_input("Data inicial", key="rel_meus_inicio")
         data_fim = coluna_fim.date_input("Data final", key="rel_meus_fim")

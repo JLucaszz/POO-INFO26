@@ -12,6 +12,7 @@ class AgendaSemanaAdminUI:
             return
 
         st.header("Agenda dos próximos 7 dias")
+        # Requisito 5: apresenta ao administrador os agendamentos da semana.
         agenda = Service.horario_listar_agenda_semana()
         if not agenda:
             st.info("Nenhum horário agendado para os próximos 7 dias.")

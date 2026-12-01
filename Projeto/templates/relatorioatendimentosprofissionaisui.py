@@ -12,6 +12,7 @@ class RelatorioAtendimentosProfissionaisUI:
             return
 
         st.header("Atendimentos por profissional")
+        # Requisito 3: o administrador define o intervalo que alimenta tabela e gráfico.
         coluna_inicio, coluna_fim = st.columns(2)
         data_inicio = coluna_inicio.date_input("Data inicial", key="rel_prof_inicio")
         data_fim = coluna_fim.date_input("Data final", key="rel_prof_fim")

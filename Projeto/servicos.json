@@ -1,0 +1,12 @@
+[
+    {
+        "id": 1,
+        "descricao": "Conslta",
+        "valor": 100.0
+    },
+    {
+        "id": 2,
+        "descricao": "Consulta com Armando",
+        "valor": 200.0
+    }
+]

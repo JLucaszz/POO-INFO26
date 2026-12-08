@@ -1,34 +1,18 @@
 [
-  {
-    "id": 1,
-    "nome": "admin",
-    "email": "admin",
-    "fone": "fone",
-    "senha": "1234",
-    "foto_perfil": null
-  },
-  {
-    "id": 2,
-    "nome": "Joao L",
-    "email": "joaol@gmail.com",
-    "fone": "849983866",
-    "senha": "12345",
-    "foto_perfil": null
-  },
-  {
-    "id": 3,
-    "nome": "JL",
-    "email": "admin@gmail.com",
-    "fone": "84998388366",
-    "senha": "1234",
-    "foto_perfil": null
-  },
-  {
-    "id": 4,
-    "nome": "JoaoL",
-    "email": "joaolucas123@gmail.com",
-    "fone": "84999934221",
-    "senha": "1234senha",
-    "foto_perfil": null
-  }
+    {
+        "id": 1,
+        "nome": "admin",
+        "email": "admin",
+        "fone": "fone",
+        "senha": "1234",
+        "foto_perfil": null
+    },
+    {
+        "id": 5,
+        "nome": "JoãoL",
+        "email": "joaolucas.miltec@gmail.com",
+        "fone": "849999-9999",
+        "senha": "1234@senha",
+        "foto_perfil": "static/profile_photos/cliente_5_d55538dfb80b4dc2a4a16d4b4abd1d04.png"
+    }
 ]
